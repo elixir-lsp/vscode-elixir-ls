@@ -13,6 +13,11 @@
 - Updated the telemetry manifest to cover debug attach, test discovery failures, request durations, and server settings.
 - See the [ElixirLS changelog](https://github.com/elixir-lsp/elixir-ls/blob/master/CHANGELOG.md) for server fixes and improvements.
 
+#### Fixes
+
+- In piped calls such as `value |>   fun`, function-name highlighting now applies only to `fun`. [#483](https://github.com/elixir-lsp/vscode-elixir-ls/pull/483)
+- Documentation heredocs now keep embedded triple quotes highlighted as text and close correctly before a trailing comment. The comment and following definitions regain their usual highlighting. [#533](https://github.com/elixir-lsp/vscode-elixir-ls/pull/533)
+
 #### Breaking changes
 
 - The minimum supported versions are VS Code 1.107, Elixir 1.17, and Erlang/OTP 27.
