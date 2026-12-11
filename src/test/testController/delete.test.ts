@@ -29,32 +29,33 @@ suite("Test controller: deletion", () => {
     const folderItem = controller.items.get(workspaceFolder().uri.toString());
     assert.ok(folderItem);
 
-    // Linux may finish discovery before the workspace watcher starts.
-    // Wait for a real event in the same directory before testing deletion.
-    const probe = vscode.Uri.joinPath(
-      workspaceFolder().uri,
-      "test",
-      randomUUID(),
-    );
-    const watcher = vscode.workspace.createFileSystemWatcher(
-      new vscode.RelativePattern(workspaceFolder(), "test/*"),
-    );
-    let ready = false;
-    const markReady = (uri: vscode.Uri) => {
-      if (uri.toString() === probe.toString()) ready = true;
-    };
-    watcher.onDidCreate(markReady);
-    watcher.onDidChange(markReady);
+    // A second watcher can start before the controller's recursive watcher.
+    // Wait until the controller itself has seen a create event.
+    const probes: vscode.Uri[] = [];
+    const ready = () =>
+      probes.some((uri) => folderItem.children.get(uri.toString()));
     try {
-      for (let i = 0; i < 30 && !ready; i++) {
-        await vscode.workspace.fs.writeFile(probe, Buffer.from(String(i)));
-        await waitFor(() => ready, 250);
+      for (let i = 0; i < 10 && !ready(); i++) {
+        const probe = vscode.Uri.joinPath(
+          workspaceFolder().uri,
+          "test",
+          `probe_${randomUUID()}_test.exs`,
+        );
+        probes.push(probe);
+        await vscode.workspace.fs.writeFile(
+          probe,
+          Buffer.from("# watcher probe\n"),
+        );
+        await waitFor(ready, 500);
       }
-      assert.ok(ready, "workspace watcher did not start");
+      assert.ok(ready(), "test controller watcher did not start");
     } finally {
-      watcher.dispose();
-      await vscode.workspace.fs.delete(probe);
+      await Promise.all(probes.map((uri) => vscode.workspace.fs.delete(uri)));
     }
+    assert.ok(
+      await waitFor(() => !ready()),
+      "controller should remove probe files",
+    );
 
     const addedUri = vscode.Uri.file(
       path.join(
