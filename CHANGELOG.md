@@ -1,3 +1,22 @@
+### v0.32.0: Unreleased
+
+#### Highlights
+
+- Added support for Elixir 1.21.
+- Added experimental inlay hints for inferred variable types and parameter names.
+- ElixirLS now uses the toxic2 tolerant parser for source analysis.
+
+#### Improvements
+
+- Added semantic token highlighting for Elixir symbols, with client-side scope mappings.
+- Updated the language client and development dependencies.
+- Updated the telemetry manifest to cover debug attach, test discovery failures, request durations, and server settings.
+- See the [ElixirLS changelog](https://github.com/elixir-lsp/elixir-ls/blob/master/CHANGELOG.md) for server fixes and improvements.
+
+#### Breaking changes
+
+- The minimum supported versions are VS Code 1.150, Elixir 1.17, and Erlang/OTP 27.
+
 ### v0.31.1: 11 June 2026
 
 #### Fixes

@@ -66,7 +66,7 @@ suite("Multi root workspace tests", () => {
     const fileUri = vscode.Uri.file(
       path.join(fixturesPath, "sample_umbrella", "apps", "child1", "mix.exs"),
     );
-    await waitForLanguageClientManagerUpdate(extension, async () => {
+    await waitForNoLanguageClientManagerUpdate(extension, async () => {
       const document = await vscode.workspace.openTextDocument(fileUri);
       await vscode.window.showTextDocument(document);
     });
@@ -231,41 +231,47 @@ suite("Multi root workspace tests", () => {
     );
   }).timeout(30000);
 
-  test("extension starts first client on the same folder with mix.exs if useCurrentRootFolderAsProjectDir is true", async () => {
-    await vscode.workspace
-      .getConfiguration("elixirLS")
-      .update(
+  test("useCurrentRootFolderAsProjectDir selects the nested workspace folder", async () => {
+    const childUri = vscode.Uri.file(
+      path.join(fixturesPath, "sample_umbrella", "apps", "child1"),
+    );
+    const folder = vscode.workspace.getWorkspaceFolder(childUri);
+    assert.ok(folder);
+    const config = vscode.workspace.getConfiguration("elixirLS", folder);
+    const previous = config.inspect<boolean>(
+      "useCurrentRootFolderAsProjectDir",
+    )?.workspaceFolderValue;
+    try {
+      await config.update(
         "useCurrentRootFolderAsProjectDir",
         true,
         vscode.ConfigurationTarget.WorkspaceFolder,
       );
-
-    const fileUri = vscode.Uri.file(
-      path.join(
-        fixturesPath,
-        "containing_folder",
-        "single_folder_mix",
-        "mix.exs",
-      ),
-    );
-
-    const workspaceFolderUri = vscode.Uri.file(
-      path.join(fixturesPath, "containing_folder", "single_folder_mix"),
-    );
-
-    await waitForLanguageClientManagerUpdate(extension, async () => {
-      const document = await vscode.workspace.openTextDocument(fileUri);
-      await vscode.window.showTextDocument(document);
-    });
-
-    assert.ok(!extension.exports.languageClientManager.defaultClient);
-    assert.equal(extension.exports.languageClientManager.clients.size, 3);
-
-    assert.equal(
-      extension.exports.languageClientManager.getClientByUri(fileUri),
-      extension.exports.languageClientManager.clients.get(
-        workspaceFolderUri.toString(),
-      ),
-    );
+      assert.equal(
+        extension.exports.workspaceTracker
+          .getOuterMostWorkspaceFolder(folder)
+          .uri.toString(),
+        childUri.toString(),
+      );
+      const fileUri = vscode.Uri.joinPath(childUri, "lib", "child1.ex");
+      await waitForLanguageClientManagerUpdate(extension, async () => {
+        const document = await vscode.workspace.openTextDocument(fileUri);
+        await vscode.window.showTextDocument(document);
+      });
+      const client = extension.exports.languageClientManager.clients.get(
+        childUri.toString(),
+      );
+      assert.ok(client);
+      assert.equal(
+        extension.exports.languageClientManager.getClientByUri(fileUri),
+        client,
+      );
+    } finally {
+      await config.update(
+        "useCurrentRootFolderAsProjectDir",
+        previous,
+        vscode.ConfigurationTarget.WorkspaceFolder,
+      );
+    }
   }).timeout(30000);
 });

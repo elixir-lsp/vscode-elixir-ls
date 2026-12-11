@@ -8,14 +8,20 @@ async function main(): Promise<void> {
     // Passed to `--extensionDevelopmentPath`
     const extensionDevelopmentPath = path.resolve(__dirname, "../../");
 
-    const disableGpu = process.env.DISABLE_GPU === "1" ? ["--disable-gpu"] : [];
+    const commonLaunchArgs =
+      process.env.DISABLE_GPU === "1" ? ["--disable-gpu"] : [];
+    if (process.env.ELS_TEST_USER_DATA_DIR) {
+      commonLaunchArgs.push(
+        `--user-data-dir=${process.env.ELS_TEST_USER_DATA_DIR}`,
+      );
+    }
 
     // single elixir file no workspace
     await runTests({
       extensionDevelopmentPath,
       extensionTestsPath: path.resolve(__dirname, "./noWorkspaceElixirFile"),
       launchArgs: [
-        ...disableGpu,
+        ...commonLaunchArgs,
         path.resolve(__dirname, "../../src/test-fixtures/elixir_script.exs"),
       ],
       extensionTestsEnv: {
@@ -28,7 +34,7 @@ async function main(): Promise<void> {
       extensionDevelopmentPath,
       extensionTestsPath: path.resolve(__dirname, "./noWorkspace"),
       launchArgs: [
-        ...disableGpu,
+        ...commonLaunchArgs,
         path.resolve(__dirname, "../../src/test-fixtures/non_elixir.txt"),
       ],
       extensionTestsEnv: {
@@ -41,7 +47,7 @@ async function main(): Promise<void> {
       extensionDevelopmentPath,
       extensionTestsPath: path.resolve(__dirname, "./singleFolderNoMix"),
       launchArgs: [
-        ...disableGpu,
+        ...commonLaunchArgs,
         path.resolve(__dirname, "../../src/test-fixtures/single_folder_no_mix"),
       ],
       extensionTestsEnv: {
@@ -54,7 +60,7 @@ async function main(): Promise<void> {
       extensionDevelopmentPath,
       extensionTestsPath: path.resolve(__dirname, "./singleFolderMix"),
       launchArgs: [
-        ...disableGpu,
+        ...commonLaunchArgs,
         path.resolve(__dirname, "../../src/test-fixtures/single_folder_mix"),
       ],
       extensionTestsEnv: {
@@ -68,7 +74,7 @@ async function main(): Promise<void> {
       extensionDevelopmentPath,
       extensionTestsPath: path.resolve(__dirname, "./testController"),
       launchArgs: [
-        ...disableGpu,
+        ...commonLaunchArgs,
         path.resolve(__dirname, "../../src/test-fixtures/single_folder_mix"),
       ],
       extensionTestsEnv: {
@@ -81,7 +87,7 @@ async function main(): Promise<void> {
       extensionDevelopmentPath,
       extensionTestsPath: path.resolve(__dirname, "./multiRoot"),
       launchArgs: [
-        ...disableGpu,
+        ...commonLaunchArgs,
         path.resolve(
           __dirname,
           "../../src/test-fixtures/multi_root.code-workspace",
