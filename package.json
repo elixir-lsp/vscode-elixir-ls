@@ -415,7 +415,7 @@
           "scope": "resource",
           "type": "boolean",
           "description": "Show parameter names before the arguments of a function call (experimental).",
-          "default": true
+          "default": false
         },
         "elixirLS.enableTestLenses": {
           "scope": "resource",

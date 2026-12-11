@@ -104,7 +104,7 @@ suite("Single folder mix tests", () => {
       ["inlayHints.variableTypes.showOnlyBindings", true],
       ["inlayHints.variableTypes.maxLength", 60],
       ["inlayHints.variableTypes.minimumTrust", "bestEffort"],
-      ["inlayHints.parameterNames.enabled", true],
+      ["inlayHints.parameterNames.enabled", false],
     ];
     for (const [key, value] of defaults) {
       assert.strictEqual(
@@ -160,9 +160,26 @@ suite("Single folder mix tests", () => {
     const set = (key: string, value: unknown) =>
       config().update(key, value, vscode.ConfigurationTarget.Workspace);
 
+    const types = "inlayHints.variableTypes.enabled";
+    const params = "inlayHints.parameterNames.enabled";
+    const originalTypes = config().inspect(types)?.workspaceValue;
+    const originalParams = config().inspect(params)?.workspaceValue;
+    const settingsFile = path.join(
+      fixturesPath,
+      "single_folder_mix",
+      ".vscode",
+      "settings.json",
+    );
+    const hadSettings = fs.existsSync(settingsFile);
+
     try {
+      await until(
+        "variable types only by default",
+        (found) => found.some(isType) && !found.some(isParam),
+      );
+      await set(params, true);
       const all = await until(
-        "both kinds shown by default",
+        "both kinds enabled",
         (found) => found.some(isType) && found.some(isParam),
       );
       assert.ok(
@@ -172,26 +189,27 @@ suite("Single folder mix tests", () => {
       assert.ok(all.includes("left:|थि, 2)"), all.join("\n"));
       assert.ok(all.includes("right:|2)"), all.join("\n"));
 
-      await set("inlayHints.parameterNames.enabled", false);
-      await until(
-        "parameter names off, variable types still shown",
-        (found) => found.some(isType) && !found.some(isParam),
-      );
-
-      await set("inlayHints.parameterNames.enabled", undefined);
-      await set("inlayHints.variableTypes.enabled", false);
+      await set(types, false);
       await until(
         "variable types off, parameter names still shown",
         (found) => !found.some(isType) && found.some(isParam),
       );
+      await set(types, true);
+      await set(params, false);
+      await until(
+        "parameter names off, variable types still shown",
+        (found) => found.some(isType) && !found.some(isParam),
+      );
     } finally {
-      await set("inlayHints.parameterNames.enabled", undefined);
-      await set("inlayHints.variableTypes.enabled", undefined);
-      // changing workspace settings leaves an empty settings file behind
-      fs.rmSync(path.join(fixturesPath, "single_folder_mix", ".vscode"), {
-        recursive: true,
-        force: true,
-      });
+      await set(params, originalParams);
+      await set(types, originalTypes);
+      if (
+        !hadSettings &&
+        fs.existsSync(settingsFile) &&
+        /^\s*\{\s*\}\s*$/.test(fs.readFileSync(settingsFile, "utf8"))
+      ) {
+        fs.unlinkSync(settingsFile);
+      }
     }
   }).timeout(180000);
 

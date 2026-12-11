@@ -23,7 +23,7 @@ Features include:
 - Find references to functions and modules
 - Document and Workspace symbols provider
 - Multi-root workspaces
-- Inlay hints for inferred variable types and call parameter names (experimental; see the `elixirLS.inlayHints.*` settings)
+- Experimental inlay hints show inferred variable types by default. Enable `elixirLS.inlayHints.parameterNames.enabled` to see call parameter names. Customize type hints with `elixirLS.inlayHints.variableTypes.*`.
 
 ![Screenshot](https://raw.githubusercontent.com/elixir-lsp/elixir-ls/master/images/screenshot.png)
 
