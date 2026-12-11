@@ -217,18 +217,15 @@ suite("Single folder mix tests", () => {
       path.join(projectDir, "test", "single_folder_mix_test.exs"),
     );
 
-    // On Windows Mocha may load tests with a different drive-letter case.
-    // Use the extension host's path so both imports share its DAP tracker.
-    const { trackerFactory }: typeof import("../../debugAdapter") = require(
-      path.join(extension.extensionPath, "out", "debugAdapter"),
-    );
-    const { runTest }: typeof import("../../commands/runTest") = require(
-      path.join(extension.extensionPath, "out", "commands", "runTest"),
-    );
+    // Use the activated instance. Importing the tracker here can load a
+    // second module when Windows drive-letter casing differs.
+    const { testRunner } = extension.exports;
+    assert.ok(testRunner);
+    const { runTest, onOutput } = testRunner;
 
     // Collect the ex_unit notifications streamed over DAP.
     const events: ExUnitEvent[] = [];
-    const listener = trackerFactory.onOutput((output) => {
+    const listener = onOutput((output) => {
       if (output.output.body.category === "ex_unit") {
         events.push(output.output.body.data as ExUnitEvent);
       }
