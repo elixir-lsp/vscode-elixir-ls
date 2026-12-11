@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
 
+import * as fs from "node:fs";
 import * as path from "node:path";
 // You can import and use all API from the 'vscode' module
 // as well as import your extension to test it
@@ -186,6 +187,11 @@ suite("Single folder mix tests", () => {
     } finally {
       await set("inlayHints.parameterNames.enabled", undefined);
       await set("inlayHints.variableTypes.enabled", undefined);
+      // changing workspace settings leaves an empty settings file behind
+      fs.rmSync(path.join(fixturesPath, "single_folder_mix", ".vscode"), {
+        recursive: true,
+        force: true,
+      });
     }
   }).timeout(180000);
 
