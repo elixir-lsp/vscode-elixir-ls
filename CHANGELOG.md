@@ -3,7 +3,7 @@
 #### Highlights
 
 - Added support for Elixir 1.21.
-- Added experimental inlay hints for inferred variable types and parameter names.
+- Added experimental inlay hints for inferred variable types and parameter names. Both kinds are on by default and can be turned off or tuned with the `elixirLS.inlayHints.variableTypes.*` and `elixirLS.inlayHints.parameterNames.enabled` settings.
 - ElixirLS now uses the toxic2 tolerant parser for source analysis.
 
 #### Improvements

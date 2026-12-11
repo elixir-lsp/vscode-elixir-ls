@@ -92,6 +92,103 @@ suite("Single folder mix tests", () => {
     );
   });
 
+  // Inlay hints against the real server: every documented setting is
+  // registered with the server's default, each kind can be turned off on its
+  // own, and labels land in front of the right text on a line with a Unicode
+  // identifier.
+  test("inlay hint settings are registered and each kind toggles independently", async () => {
+    const config = () => vscode.workspace.getConfiguration("elixirLS");
+    const defaults: [string, unknown][] = [
+      ["inlayHints.variableTypes.enabled", true],
+      ["inlayHints.variableTypes.showOnlyBindings", true],
+      ["inlayHints.variableTypes.maxLength", 60],
+      ["inlayHints.variableTypes.minimumTrust", "bestEffort"],
+      ["inlayHints.parameterNames.enabled", true],
+    ];
+    for (const [key, value] of defaults) {
+      assert.strictEqual(
+        config().inspect(key)?.defaultValue,
+        value,
+        `default of elixirLS.${key}`,
+      );
+    }
+
+    const fileUri = vscode.Uri.file(
+      path.join(fixturesPath, "single_folder_mix", "lib", "inlay_hints.ex"),
+    );
+    const document = await vscode.workspace.openTextDocument(fileUri);
+    await vscode.window.showTextDocument(document);
+    const range = new vscode.Range(0, 0, document.lineCount, 0);
+
+    // label → the text the hint is inserted in front of
+    const hints = async () => {
+      const result = await vscode.commands.executeCommand<vscode.InlayHint[]>(
+        "vscode.executeInlayHintProvider",
+        fileUri,
+        range,
+      );
+      return (result ?? []).map((hint) => {
+        const label =
+          typeof hint.label === "string"
+            ? hint.label
+            : hint.label.map((part) => part.value).join("");
+        const rest = document
+          .lineAt(hint.position.line)
+          .text.slice(hint.position.character);
+        return `${label.trim()}|${rest}`;
+      });
+    };
+
+    const until = async (
+      what: string,
+      predicate: (found: string[]) => boolean,
+    ) => {
+      let found: string[] = [];
+      for (let attempt = 0; attempt < 120; attempt++) {
+        found = await hints();
+        if (predicate(found)) {
+          return found;
+        }
+        await new Promise((resolve) => setTimeout(resolve, 500));
+      }
+      assert.fail(`${what}; last hints: ${JSON.stringify(found)}`);
+    };
+
+    const isType = (hint: string) => hint.startsWith(":");
+    const isParam = (hint: string) => !isType(hint);
+    const set = (key: string, value: unknown) =>
+      config().update(key, value, vscode.ConfigurationTarget.Workspace);
+
+    try {
+      const all = await until(
+        "both kinds shown by default",
+        (found) => found.some(isType) && found.some(isParam),
+      );
+      assert.ok(
+        all.includes(": integer()| = byte_size(input)"),
+        all.join("\n"),
+      );
+      assert.ok(all.includes("left:|थि, 2)"), all.join("\n"));
+      assert.ok(all.includes("right:|2)"), all.join("\n"));
+
+      await set("inlayHints.parameterNames.enabled", false);
+      await until(
+        "parameter names off, variable types still shown",
+        (found) => found.some(isType) && !found.some(isParam),
+      );
+
+      await set("inlayHints.parameterNames.enabled", undefined);
+      await set("inlayHints.variableTypes.enabled", false);
+      await until(
+        "variable types off, parameter names still shown",
+        (found) => !found.some(isType) && found.some(isParam),
+      );
+    } finally {
+      await set("inlayHints.parameterNames.enabled", undefined);
+      await set("inlayHints.variableTypes.enabled", undefined);
+    }
+  }).timeout(180000);
+
   // Launches the fixture project's ExUnit suite through the debug adapter (the
   // same path the Test Explorer uses) and asserts the test lifecycle events
   // emitted by ElixirLS.DebugAdapter.ExUnitFormatter are received over DAP.

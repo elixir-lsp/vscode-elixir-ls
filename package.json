@@ -376,6 +376,47 @@
           "description": "Show signature help after confirming autocomplete.",
           "default": true
         },
+        "elixirLS.inlayHints.variableTypes.enabled": {
+          "scope": "resource",
+          "type": "boolean",
+          "description": "Show the inferred type of a variable after its name (experimental).",
+          "default": true
+        },
+        "elixirLS.inlayHints.variableTypes.showOnlyBindings": {
+          "scope": "resource",
+          "type": "boolean",
+          "description": "Show variable type hints only where a variable is bound. When disabled, every read of a variable is annotated as well, with the type narrowed at that point.",
+          "default": true
+        },
+        "elixirLS.inlayHints.variableTypes.maxLength": {
+          "scope": "resource",
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum length of a variable type hint. Longer types are truncated and shown in full in the hint's tooltip.",
+          "default": 60
+        },
+        "elixirLS.inlayHints.variableTypes.minimumTrust": {
+          "scope": "resource",
+          "type": "string",
+          "enum": [
+            "bestEffort",
+            "native",
+            "compiler"
+          ],
+          "enumDescriptions": [
+            "Show every type ElixirLS can work out, including types derived from typespecs and from the shape of the code.",
+            "Show only types inferred by the Elixir compiler's type system.",
+            "Show only types backed by a signature the Elixir compiler recorded in a compiled module."
+          ],
+          "description": "How well founded a variable type must be to be shown.",
+          "default": "bestEffort"
+        },
+        "elixirLS.inlayHints.parameterNames.enabled": {
+          "scope": "resource",
+          "type": "boolean",
+          "description": "Show parameter names before the arguments of a function call (experimental).",
+          "default": true
+        },
         "elixirLS.enableTestLenses": {
           "scope": "resource",
           "type": "boolean",
