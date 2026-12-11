@@ -13,7 +13,7 @@
   "publisher": "JakeBecker",
   "version": "0.32.0",
   "engines": {
-    "vscode": "^1.150.0"
+    "vscode": "^1.107.0"
   },
   "sponsor": {
     "url": "https://github.com/sponsors/elixir-lsp"
@@ -1025,7 +1025,7 @@
     "@biomejs/biome": "^2.4.16",
     "@types/mocha": "^10.0.10",
     "@types/node": "^22.19.20",
-    "@types/vscode": "~1.150.0",
+    "@types/vscode": "~1.107.0",
     "@vscode/debugprotocol": "^1.68.0",
     "@vscode/test-electron": "^3.1.0",
     "esbuild": "^0.28.1",

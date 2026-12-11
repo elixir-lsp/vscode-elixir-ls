@@ -15,7 +15,7 @@
 
 #### Breaking changes
 
-- The minimum supported versions are VS Code 1.150, Elixir 1.17, and Erlang/OTP 27.
+- The minimum supported versions are VS Code 1.107, Elixir 1.17, and Erlang/OTP 27.
 
 ### v0.31.1: 11 June 2026
 
