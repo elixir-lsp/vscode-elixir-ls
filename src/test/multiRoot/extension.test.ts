@@ -7,6 +7,7 @@ import * as vscode from "vscode";
 import type { ElixirLS } from "../../extension";
 import { WorkspaceMode } from "../../project";
 import {
+  fixtureSettingsCleanup,
   getExtension,
   waitForLanguageClientManagerUpdate,
   waitForNoLanguageClientManagerUpdate,
@@ -238,6 +239,7 @@ suite("Multi root workspace tests", () => {
     const folder = vscode.workspace.getWorkspaceFolder(childUri);
     assert.ok(folder);
     const config = vscode.workspace.getConfiguration("elixirLS", folder);
+    const cleanup = fixtureSettingsCleanup(childUri.fsPath);
     const previous = config.inspect<boolean>(
       "useCurrentRootFolderAsProjectDir",
     )?.workspaceFolderValue;
@@ -272,6 +274,7 @@ suite("Multi root workspace tests", () => {
         previous,
         vscode.ConfigurationTarget.WorkspaceFolder,
       );
+      cleanup();
     }
   }).timeout(30000);
 });

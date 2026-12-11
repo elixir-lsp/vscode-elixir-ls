@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
 
+import { randomUUID } from "node:crypto";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { ElixirLS } from "../../extension";
@@ -28,8 +29,39 @@ suite("Test controller: deletion", () => {
     const folderItem = controller.items.get(workspaceFolder().uri.toString());
     assert.ok(folderItem);
 
+    // Linux may finish discovery before the workspace watcher starts.
+    // Wait for a real event in the same directory before testing deletion.
+    const probe = vscode.Uri.joinPath(
+      workspaceFolder().uri,
+      "test",
+      randomUUID(),
+    );
+    const watcher = vscode.workspace.createFileSystemWatcher(
+      new vscode.RelativePattern(workspaceFolder(), "test/*"),
+    );
+    let ready = false;
+    const markReady = (uri: vscode.Uri) => {
+      if (uri.toString() === probe.toString()) ready = true;
+    };
+    watcher.onDidCreate(markReady);
+    watcher.onDidChange(markReady);
+    try {
+      for (let i = 0; i < 30 && !ready; i++) {
+        await vscode.workspace.fs.writeFile(probe, Buffer.from(String(i)));
+        await waitFor(() => ready, 250);
+      }
+      assert.ok(ready, "workspace watcher did not start");
+    } finally {
+      watcher.dispose();
+      await vscode.workspace.fs.delete(probe);
+    }
+
     const addedUri = vscode.Uri.file(
-      path.join(workspaceFolder().uri.fsPath, "test", "delete_me_test.exs"),
+      path.join(
+        workspaceFolder().uri.fsPath,
+        "test",
+        `${randomUUID()}_test.exs`,
+      ),
     );
 
     try {

@@ -1,15 +1,17 @@
 import * as assert from "node:assert";
 
-import * as fs from "node:fs";
 import * as path from "node:path";
 // You can import and use all API from the 'vscode' module
 // as well as import your extension to test it
 import * as vscode from "vscode";
-import { type RunTestArgs, runTest } from "../../commands/runTest";
-import { trackerFactory } from "../../debugAdapter";
+import type { RunTestArgs } from "../../commands/runTest";
 import type { ElixirLS } from "../../extension";
 import { WorkspaceMode } from "../../project";
-import { getExtension, waitForLanguageClientManagerUpdate } from "../utils";
+import {
+  fixtureSettingsCleanup,
+  getExtension,
+  waitForLanguageClientManagerUpdate,
+} from "../utils";
 
 // biome-ignore lint/suspicious/noExplicitAny: DAP event payloads are untyped
 type ExUnitEvent = Record<string, any>;
@@ -164,13 +166,9 @@ suite("Single folder mix tests", () => {
     const params = "inlayHints.parameterNames.enabled";
     const originalTypes = config().inspect(types)?.workspaceValue;
     const originalParams = config().inspect(params)?.workspaceValue;
-    const settingsFile = path.join(
-      fixturesPath,
-      "single_folder_mix",
-      ".vscode",
-      "settings.json",
+    const cleanup = fixtureSettingsCleanup(
+      path.join(fixturesPath, "single_folder_mix"),
     );
-    const hadSettings = fs.existsSync(settingsFile);
 
     try {
       await until(
@@ -203,13 +201,7 @@ suite("Single folder mix tests", () => {
     } finally {
       await set(params, originalParams);
       await set(types, originalTypes);
-      if (
-        !hadSettings &&
-        fs.existsSync(settingsFile) &&
-        /^\s*\{\s*\}\s*$/.test(fs.readFileSync(settingsFile, "utf8"))
-      ) {
-        fs.unlinkSync(settingsFile);
-      }
+      cleanup();
     }
   }).timeout(180000);
 
@@ -223,6 +215,15 @@ suite("Single folder mix tests", () => {
 
     const testFileUri = vscode.Uri.file(
       path.join(projectDir, "test", "single_folder_mix_test.exs"),
+    );
+
+    // On Windows Mocha may load tests with a different drive-letter case.
+    // Use the extension host's path so both imports share its DAP tracker.
+    const { trackerFactory }: typeof import("../../debugAdapter") = require(
+      path.join(extension.extensionPath, "out", "debugAdapter"),
+    );
+    const { runTest }: typeof import("../../commands/runTest") = require(
+      path.join(extension.extensionPath, "out", "commands", "runTest"),
     );
 
     // Collect the ex_unit notifications streamed over DAP.

@@ -1,3 +1,5 @@
+import * as fs from "node:fs";
+import * as path from "node:path";
 import * as vscode from "vscode";
 import { ELIXIR_LS_EXTENSION_NAME } from "../constants";
 import type { ElixirLS } from "../extension";
@@ -105,3 +107,18 @@ export const waitForNoLanguageClientManagerUpdate = (
       resolve();
     }, timeout);
   });
+
+// A settings update can leave an empty file after the setting is restored.
+export function fixtureSettingsCleanup(folder: string) {
+  const file = path.join(folder, ".vscode", "settings.json");
+  const existed = fs.existsSync(file);
+  return () => {
+    if (
+      !existed &&
+      fs.existsSync(file) &&
+      /^\s*\{\s*\}\s*$/.test(fs.readFileSync(file, "utf8"))
+    ) {
+      fs.unlinkSync(file);
+    }
+  };
+}
