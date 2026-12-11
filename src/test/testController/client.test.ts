@@ -47,9 +47,14 @@ suite("Test controller: language client startup", () => {
     assert.ok(fileItem, "expected the test file item");
 
     // parsing the file must start the language client on its own
-    await waitForLanguageClientManagerUpdate(extension, () => {
-      void controller.resolveHandler?.(fileItem);
-    });
+    // Registration fires before initialization. Finish resolution before the
+    // next test starts changing files in the same workspace.
+    const registered = waitForLanguageClientManagerUpdate(extension, () => {});
+    await Promise.all([registered, controller.resolveHandler?.(fileItem)]);
+    assert.ok(
+      fileItem.children.size > 0,
+      "expected the fixture tests to resolve",
+    );
 
     assert.equal(extension.exports.languageClientManager.clients.size, 1);
   }).timeout(60000);

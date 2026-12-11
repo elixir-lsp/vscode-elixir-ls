@@ -29,34 +29,6 @@ suite("Test controller: deletion", () => {
     const folderItem = controller.items.get(workspaceFolder().uri.toString());
     assert.ok(folderItem);
 
-    // A second watcher can start before the controller's recursive watcher.
-    // Wait until the controller itself has seen a create event.
-    const probes: vscode.Uri[] = [];
-    const ready = () =>
-      probes.some((uri) => folderItem.children.get(uri.toString()));
-    try {
-      for (let i = 0; i < 10 && !ready(); i++) {
-        const probe = vscode.Uri.joinPath(
-          workspaceFolder().uri,
-          "test",
-          `probe_${randomUUID()}_test.exs`,
-        );
-        probes.push(probe);
-        await vscode.workspace.fs.writeFile(
-          probe,
-          Buffer.from("# watcher probe\n"),
-        );
-        await waitFor(ready, 500);
-      }
-      assert.ok(ready(), "test controller watcher did not start");
-    } finally {
-      await Promise.all(probes.map((uri) => vscode.workspace.fs.delete(uri)));
-    }
-    assert.ok(
-      await waitFor(() => !ready()),
-      "controller should remove probe files",
-    );
-
     const addedUri = vscode.Uri.file(
       path.join(
         workspaceFolder().uri.fsPath,
