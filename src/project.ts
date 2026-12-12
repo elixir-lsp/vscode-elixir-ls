@@ -2,6 +2,15 @@ import * as fs from "node:fs";
 import * as path from "node:path";
 import * as vscode from "vscode";
 
+export function isEditorFeatureEnabled(
+  document: vscode.TextDocument,
+  feature: "inlayHints" | "semanticTokens",
+): boolean {
+  return vscode.workspace
+    .getConfiguration("elixirLS", document)
+    .get<boolean>(`${feature}.enabled`, false);
+}
+
 export function getProjectDir(workspaceFolder: vscode.WorkspaceFolder): string {
   // check if projectDir is not overridden in workspace
   const projectDir = vscode.workspace

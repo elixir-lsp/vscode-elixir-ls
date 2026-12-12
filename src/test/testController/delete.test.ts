@@ -1,5 +1,6 @@
 import * as assert from "node:assert";
 
+import { randomUUID } from "node:crypto";
 import * as path from "node:path";
 import * as vscode from "vscode";
 import type { ElixirLS } from "../../extension";
@@ -29,7 +30,11 @@ suite("Test controller: deletion", () => {
     assert.ok(folderItem);
 
     const addedUri = vscode.Uri.file(
-      path.join(workspaceFolder().uri.fsPath, "test", "delete_me_test.exs"),
+      path.join(
+        workspaceFolder().uri.fsPath,
+        "test",
+        `${randomUUID()}_test.exs`,
+      ),
     );
 
     try {

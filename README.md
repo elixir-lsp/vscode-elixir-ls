@@ -23,6 +23,7 @@ Features include:
 - Find references to functions and modules
 - Document and Workspace symbols provider
 - Multi-root workspaces
+- Optional [inlay hints and semantic highlighting](#inlay-hints-and-semantic-highlighting)
 
 ![Screenshot](https://raw.githubusercontent.com/elixir-lsp/elixir-ls/master/images/screenshot.png)
 
@@ -31,6 +32,22 @@ Features include:
 The [elixir-lsp](https://github.com/elixir-lsp)/[vscode-elixir-ls](https://github.com/elixir-lsp/vscode-elixir-ls) repo began as a fork when the original repo at [JakeBecker](https://github.com/JakeBecker)/[vscode-elixir-ls](https://github.com/JakeBecker/vscode-elixir-ls) became inactive for an extended period of time. So we decided to start an active fork to merge dormant PRs and fix issues where possible. We also believe in an open and shared governance model to share the work instead of relying on one person to shoulder the whole burden.
 
 The original repository has now been deprecated in favor of this one. Future updates to the original [VS Code ElixirLS extension](https://marketplace.visualstudio.com/items?itemName=JakeBecker.elixir-ls) will come from this repo.
+
+## Inlay hints and semantic highlighting
+
+Both features are off by default. Enable either independently in VS Code Settings or in your workspace’s `settings.json`.
+
+```json
+{
+  "elixirLS.inlayHints.enabled": true,
+  "elixirLS.semanticTokens.enabled": true
+}
+```
+
+VS Code’s `editor.inlayHints.enabled` and `editor.semanticHighlighting.enabled` also control what the editor displays.
+
+- **Inlay hints** show inferred variable types at bindings. To also show parameter names at call sites, enable `elixirLS.inlayHints.parameterNames.enabled`. For parameter names only, disable `elixirLS.inlayHints.variableTypes.enabled`. The main switch takes precedence over both settings.
+- **Semantic highlighting** adds colors for Elixir symbols such as modules, functions and types. It requires a client that supports augmenting syntax highlighting. Turning it off leaves syntax highlighting intact.
 
 ## Default settings
 

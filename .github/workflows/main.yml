@@ -15,6 +15,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-22.04, windows-2022]
+        elixir: [1.20.x, 1.21.0-rc.0]
     runs-on: ${{ matrix.os }}
 
     steps:
@@ -39,7 +40,7 @@ jobs:
       - name: Setup Elixir
         uses: erlef/setup-beam@v1
         with:
-          elixir-version: 1.20.x
+          elixir-version: ${{ matrix.elixir }}
           otp-version: 29.x
       - name: Resolve elixir-ls dependencies
         run: |

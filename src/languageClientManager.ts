@@ -9,7 +9,11 @@ import {
   type ServerOptions,
 } from "vscode-languageclient/node";
 import { buildCommand } from "./executable";
-import { WorkspaceMode, type WorkspaceTracker } from "./project";
+import {
+  isEditorFeatureEnabled,
+  WorkspaceMode,
+  type WorkspaceTracker,
+} from "./project";
 import {
   preprocessStacktraceInProperties,
   reporter,
@@ -46,6 +50,20 @@ const clientOptions: LanguageClientOptions = {
   // Register the server for Elixir documents
   // the client will iterate through this list and chose the first matching element
   documentSelector: defaultDocumentSelector,
+  middleware: {
+    provideInlayHints: (document, range, token, next) =>
+      isEditorFeatureEnabled(document, "inlayHints")
+        ? next(document, range, token)
+        : [],
+    provideDocumentSemanticTokens: (document, token, next) =>
+      isEditorFeatureEnabled(document, "semanticTokens")
+        ? next(document, token)
+        : undefined,
+    provideDocumentRangeSemanticTokens: (document, range, token, next) =>
+      isEditorFeatureEnabled(document, "semanticTokens")
+        ? next(document, range, token)
+        : undefined,
+  },
   // Don't focus the Output pane on errors because request handler errors are no big deal
   revealOutputChannelOn: RevealOutputChannelOn.Never,
 };

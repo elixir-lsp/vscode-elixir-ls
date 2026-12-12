@@ -1,8 +1,9 @@
 import * as vscode from "vscode";
 
 import { configureCommands } from "./commands";
+import { runTest } from "./commands/runTest";
 import { detectConflictingExtensions } from "./conflictingExtensions";
-import { configureDebugger } from "./debugAdapter";
+import { configureDebugger, trackerFactory } from "./debugAdapter";
 import { DefinitionTool } from "./definition-tool";
 import { DocsAggregatorTool } from "./docs-aggregator-tool";
 import { EnvironmentTool } from "./environment-tool";
@@ -28,6 +29,10 @@ export interface ElixirLS {
   workspaceTracker: WorkspaceTracker;
   languageClientManager: LanguageClientManager;
   testController: vscode.TestController;
+  testRunner?: {
+    runTest: typeof runTest;
+    onOutput: typeof trackerFactory.onOutput;
+  };
 }
 
 export const workspaceTracker = new WorkspaceTracker();
@@ -168,6 +173,9 @@ export function activate(context: vscode.ExtensionContext): ElixirLS {
     languageClientManager,
     workspaceTracker,
     testController,
+    ...(context.extensionMode === vscode.ExtensionMode.Test
+      ? { testRunner: { runTest, onOutput: trackerFactory.onOutput } }
+      : {}),
   };
 }
 

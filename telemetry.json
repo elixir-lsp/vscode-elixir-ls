@@ -46,6 +46,12 @@
         "classification": "SystemMetaData",
         "purpose": "FeatureInsight",
         "comment": "Launch configuration mode"
+      },
+      "elixir_ls.debug_session_initialize_time": {
+        "classification": "SystemMetaData",
+        "purpose": "PerformanceAndHealth",
+        "comment": "Debug session initialization duration in milliseconds",
+        "isMeasurement": true
       }
     },
     "debug_session_debuggee_exited": {
@@ -67,7 +73,6 @@
         "comment": "Debuggee mix task stack trace"
       }
     },
-
     "dap_request_error": {
       "elixir_ls.debug_session_mode": {
         "classification": "SystemMetaData",
@@ -95,6 +100,11 @@
         "classification": "CallstackOrException",
         "purpose": "PerformanceAndHealth",
         "comment": "Debugger crash stacktrace"
+      },
+      "elixir_ls.dap_process": {
+        "classification": "SystemMetaData",
+        "purpose": "PerformanceAndHealth",
+        "comment": "ElixirLS module that reported the error"
       }
     },
     "dap_request": {
@@ -102,9 +112,14 @@
         "classification": "PublicNonPersonalData",
         "purpose": "PerformanceAndHealth",
         "comment": "DAP command issued by client"
+      },
+      "elixir_ls.dap_request_time": {
+        "classification": "SystemMetaData",
+        "purpose": "PerformanceAndHealth",
+        "comment": "Debug adapter request duration in milliseconds",
+        "isMeasurement": true
       }
     },
-
     "extension_activated": {
       "elixir_ls.workspace_mode": {
         "classification": "SystemMetaData",
@@ -119,14 +134,17 @@
         "comment": "VSCode workspace mode"
       }
     },
-
     "restart_command": {},
-
     "run_test": {
       "elixir_ls.with_debug": {
         "classification": "SystemMetaData",
         "purpose": "FeatureInsight",
         "comment": "Test run mode"
+      },
+      "elixir_ls.with_coverage": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Whether the test runs with coverage"
       }
     },
     "run_test_error": {
@@ -146,7 +164,6 @@
         "comment": "Run test error stacktrace"
       }
     },
-
     "language_client_starting": {
       "elixir_ls.language_client_mode": {
         "classification": "SystemMetaData",
@@ -183,6 +200,12 @@
         "classification": "SystemMetaData",
         "purpose": "FeatureInsight",
         "comment": "Language client mode"
+      },
+      "elixir_ls.language_client_activation_time": {
+        "classification": "SystemMetaData",
+        "purpose": "PerformanceAndHealth",
+        "comment": "Language client startup duration in milliseconds",
+        "isMeasurement": true
       }
     },
     "language_client_restart_error": {
@@ -226,6 +249,11 @@
         "classification": "CallstackOrException",
         "purpose": "PerformanceAndHealth",
         "comment": "Language server crash stacktrace"
+      },
+      "elixir_ls.lsp_process": {
+        "classification": "SystemMetaData",
+        "purpose": "PerformanceAndHealth",
+        "comment": "ElixirLS module that reported the error"
       }
     },
     "lsp_request": {
@@ -233,6 +261,12 @@
         "classification": "PublicNonPersonalData",
         "purpose": "PerformanceAndHealth",
         "comment": "LSP command issued by client"
+      },
+      "elixir_ls.lsp_request_time": {
+        "classification": "SystemMetaData",
+        "purpose": "PerformanceAndHealth",
+        "comment": "Language server request duration in milliseconds",
+        "isMeasurement": true
       }
     },
     "lsp_request_error": {
@@ -264,12 +298,17 @@
         "comment": "LSP reverse request command"
       }
     },
-
     "mcp_request": {
       "elixir_ls.mcp_command": {
         "classification": "PublicNonPersonalData",
         "purpose": "PerformanceAndHealth",
         "comment": "MCP command issued by client"
+      },
+      "elixir_ls.mcp_request_time": {
+        "classification": "SystemMetaData",
+        "purpose": "PerformanceAndHealth",
+        "comment": "MCP request duration in milliseconds",
+        "isMeasurement": true
       }
     },
     "mcp_request_error": {
@@ -289,7 +328,6 @@
         "comment": "MCP error message"
       }
     },
-
     "parser_error": {
       "elixir_ls.parser_error": {
         "classification": "CallstackOrException",
@@ -297,7 +335,6 @@
         "comment": "Parser error message"
       }
     },
-
     "folding_ranges_error": {
       "elixir_ls.folding_ranges_error": {
         "classification": "CallstackOrException",
@@ -305,7 +342,6 @@
         "comment": "Folding ranges error message"
       }
     },
-
     "build_error": {
       "elixir_ls.build_error": {
         "classification": "CallstackOrException",
@@ -318,6 +354,12 @@
         "classification": "SystemMetaData",
         "purpose": "PerformanceAndHealth",
         "comment": "Build result kind"
+      },
+      "elixir_ls.build_time": {
+        "classification": "SystemMetaData",
+        "purpose": "PerformanceAndHealth",
+        "comment": "Build duration in milliseconds",
+        "isMeasurement": true
       }
     },
     "mix_clean_error": {
@@ -327,7 +369,6 @@
         "comment": "Mix clean error message"
       }
     },
-
     "dialyzer_error": {
       "elixir_ls.dialyzer_error": {
         "classification": "CallstackOrException",
@@ -336,7 +377,6 @@
       }
     },
     "dialyzer": {},
-
     "eep48": {
       "elixir_ls.eep48": {
         "classification": "SystemMetaData",
@@ -440,6 +480,21 @@
         "classification": "SystemMetaData",
         "purpose": "FeatureInsight",
         "comment": "Selected dialyzer warning format"
+      },
+      "elixir_ls.mcpEnabled": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Whether MCP is enabled"
+      },
+      "elixir_ls.mcpPort": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Port selected for the MCP server"
+      },
+      "elixir_ls.stdlibSrcDir": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Whether a standard library source directory is configured"
       }
     },
     "dap_launch_config": {
@@ -497,6 +552,50 @@
         "classification": "SystemMetaData",
         "purpose": "FeatureInsight",
         "comment": "Mix task launched"
+      }
+    },
+    "dap_attach_config": {
+      "elixir_ls.debugAutoInterpretAllModules": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Is auto interpreting of modules enabled"
+      },
+      "elixir_ls.debugInterpretModulesPatterns": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Are module interpret patterns set"
+      },
+      "elixir_ls.env": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Are environment variables specified"
+      },
+      "elixir_ls.excludeModules": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Are excluded modules specified"
+      },
+      "elixir_ls.noDebug": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Is debug disabled"
+      },
+      "elixir_ls.stackTraceMode": {
+        "classification": "SystemMetaData",
+        "purpose": "FeatureInsight",
+        "comment": "Debugger stacktrace mode"
+      }
+    },
+    "test_controller_resolve_error": {
+      "elixir_ls.test_controller_resolve_error": {
+        "classification": "CallstackOrException",
+        "purpose": "PerformanceAndHealth",
+        "comment": "Test discovery error message"
+      },
+      "elixir_ls.test_controller_resolve_error_stack": {
+        "classification": "CallstackOrException",
+        "purpose": "PerformanceAndHealth",
+        "comment": "Test discovery error stack trace"
       }
     }
   },
@@ -556,7 +655,6 @@
       "purpose": "FeatureInsight",
       "comment": "What architecture of node is running. i.e. arm or x86. On the web it will just say web"
     },
-
     "elixir_ls.elixir_version": {
       "classification": "SystemMetaData",
       "purpose": "FeatureInsight",

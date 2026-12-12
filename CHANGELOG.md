@@ -1,3 +1,27 @@
+### v0.32.0: Unreleased
+
+#### Highlights
+
+- Added support for Elixir 1.21.
+- Enable experimental inlay hints with `elixirLS.inlayHints.enabled`. Variable types appear by default once enabled. Parameter names require `elixirLS.inlayHints.parameterNames.enabled`.
+- ElixirLS now uses the toxic2 tolerant parser for source analysis.
+
+#### Improvements
+
+- Enable optional semantic highlighting with `elixirLS.semanticTokens.enabled`. The extension supplies scope mappings for themes.
+- Updated the language client and development dependencies.
+- Updated the telemetry manifest to cover debug attach, test discovery failures, request durations, and server settings.
+- See the [ElixirLS changelog](https://github.com/elixir-lsp/elixir-ls/blob/master/CHANGELOG.md) for server fixes and improvements.
+
+#### Fixes
+
+- In piped calls such as `value |>   fun`, function-name highlighting now applies only to `fun`. [#483](https://github.com/elixir-lsp/vscode-elixir-ls/pull/483)
+- Documentation heredocs now keep embedded triple quotes highlighted as text and close correctly before a trailing comment. The comment and following definitions regain their usual highlighting. [#533](https://github.com/elixir-lsp/vscode-elixir-ls/pull/533)
+
+#### Breaking changes
+
+- The minimum supported versions are VS Code 1.107, Elixir 1.17, and Erlang/OTP 27.
+
 ### v0.31.1: 11 June 2026
 
 #### Fixes
