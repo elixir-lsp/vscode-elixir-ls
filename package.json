@@ -376,6 +376,18 @@
           "description": "Show signature help after confirming autocomplete.",
           "default": true
         },
+        "elixirLS.inlayHints.enabled": {
+          "scope": "resource",
+          "type": "boolean",
+          "description": "Enable experimental ElixirLS inlay hints for inferred variable types and optional parameter names.",
+          "default": false
+        },
+        "elixirLS.semanticTokens.enabled": {
+          "scope": "resource",
+          "type": "boolean",
+          "description": "Enable semantic highlighting of Elixir symbols. The editor and theme must also allow semantic highlighting.",
+          "default": false
+        },
         "elixirLS.inlayHints.variableTypes.enabled": {
           "scope": "resource",
           "type": "boolean",

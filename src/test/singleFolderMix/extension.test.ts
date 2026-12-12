@@ -99,9 +99,11 @@ suite("Single folder mix tests", () => {
   // registered with the server's default, each kind can be turned off on its
   // own, and labels land in front of the right text on a line with a Unicode
   // identifier.
-  test("inlay hint settings are registered and each kind toggles independently", async () => {
+  test("inlay hints and semantic tokens are opt-in and toggle independently", async () => {
     const config = () => vscode.workspace.getConfiguration("elixirLS");
     const defaults: [string, unknown][] = [
+      ["inlayHints.enabled", false],
+      ["semanticTokens.enabled", false],
       ["inlayHints.variableTypes.enabled", true],
       ["inlayHints.variableTypes.showOnlyBindings", true],
       ["inlayHints.variableTypes.maxLength", 60],
@@ -162,6 +164,18 @@ suite("Single folder mix tests", () => {
     const set = (key: string, value: unknown) =>
       config().update(key, value, vscode.ConfigurationTarget.Workspace);
 
+    const hasTokens = async () => {
+      const result =
+        await vscode.commands.executeCommand<vscode.SemanticTokens>(
+          "vscode.provideDocumentSemanticTokens",
+          fileUri,
+        );
+      return Boolean(result?.data.length);
+    };
+    const tokens = "semanticTokens.enabled";
+    const enabled = "inlayHints.enabled";
+    const originalTokens = config().inspect(tokens)?.workspaceValue;
+    const originalEnabled = config().inspect(enabled)?.workspaceValue;
     const types = "inlayHints.variableTypes.enabled";
     const params = "inlayHints.parameterNames.enabled";
     const originalTypes = config().inspect(types)?.workspaceValue;
@@ -171,10 +185,19 @@ suite("Single folder mix tests", () => {
     );
 
     try {
+      assert.deepStrictEqual(await hints(), []);
+      assert.strictEqual(await hasTokens(), false);
+      await set(enabled, true);
       await until(
-        "variable types only by default",
+        "variable types only after opting in",
         (found) => found.some(isType) && !found.some(isParam),
       );
+      assert.strictEqual(await hasTokens(), false);
+      await set(tokens, true);
+      for (let i = 0; i < 60 && !(await hasTokens()); i++) {
+        await new Promise((resolve) => setTimeout(resolve, 250));
+      }
+      assert.ok(await hasTokens(), "expected semantic tokens after opting in");
       await set(params, true);
       const all = await until(
         "both kinds enabled",
@@ -198,7 +221,14 @@ suite("Single folder mix tests", () => {
         "parameter names off, variable types still shown",
         (found) => found.some(isType) && !found.some(isParam),
       );
+      await set(enabled, false);
+      await until("hints disabled", (found) => found.length === 0);
+      assert.ok(await hasTokens(), "tokens should remain enabled");
+      await set(tokens, false);
+      assert.strictEqual(await hasTokens(), false);
     } finally {
+      await set(tokens, originalTokens);
+      await set(enabled, originalEnabled);
       await set(params, originalParams);
       await set(types, originalTypes);
       cleanup();

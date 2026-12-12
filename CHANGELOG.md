@@ -3,12 +3,12 @@
 #### Highlights
 
 - Added support for Elixir 1.21.
-- Experimental inlay hints show inferred variable types by default. Enable `elixirLS.inlayHints.parameterNames.enabled` to see call parameter names. Customize type hints with `elixirLS.inlayHints.variableTypes.*`.
+- Enable experimental inlay hints with `elixirLS.inlayHints.enabled`. Variable types appear by default once enabled. Parameter names require `elixirLS.inlayHints.parameterNames.enabled`.
 - ElixirLS now uses the toxic2 tolerant parser for source analysis.
 
 #### Improvements
 
-- Added semantic token highlighting for Elixir symbols, with client-side scope mappings.
+- Enable optional semantic highlighting with `elixirLS.semanticTokens.enabled`. The extension supplies scope mappings for themes.
 - Updated the language client and development dependencies.
 - Updated the telemetry manifest to cover debug attach, test discovery failures, request durations, and server settings.
 - See the [ElixirLS changelog](https://github.com/elixir-lsp/elixir-ls/blob/master/CHANGELOG.md) for server fixes and improvements.
